@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>theagenticai.pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #020617;
+  --text: #94a3b8;
+  --accent: #3b82f6;
+  --card: #0f172a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1,h2,h3 { font-family: 'JetBrains Mono', monospace; }
+
+.container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  background: #020617;
+  border-right: 1px solid #1e293b;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.sidebar a {
+  display: block;
+  margin: 10px 0;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.sidebar a:hover {
+  color: white;
+}
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+/* Cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.card {
+  background: var(--card);
+  padding: 20px;
+  border-radius: 10px;
+}
+
+/* Table */
+.table {
+  margin-top: 20px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  padding: 12px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.header {
+  font-weight: bold;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: rgba(0,0,0,0.7);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content {
+  background: var(--card);
+  padding:20px;
+  border-radius:10px;
+  width:90%;
+  max-width:400px;
+}
+
+input, textarea {
+  width:100%;
+  margin:10px 0;
+  padding:10px;
+  background:#020617;
+  border:1px solid #1e293b;
+  color:white;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar { display:none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+  <h2>Infrastructure Node</h2>
+  <a href="#">Overview</a>
+  <a href="#">New Diagnostic</a>
+  <a href="#">Reports</a>
+  <a href="#">Billing</a>
+</div>
+
+<div class="main">
+
+<div class="topbar">
+  <h2>Dashboard</h2>
+  <button onclick="openModal()">+ New Analysis</button>
+</div>
+
+<div class="cards">
+  <div class="card">Total Requests<br><b id="total">0</b></div>
+  <div class="card">Active Reports<br><b>0</b></div>
+  <div class="card">Revenue<br><b>$0</b></div>
+</div>
+
+<div class="table" id="table">
+  <div class="row header">
+    <div>Date</div>
+    <div>Problem</div>
+    <div>Status</div>
+    <div>Price</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-content">
+
+<h3>Structural Diagnostic v1.0</h3>
+
+<form id="form">
+<label><input type="checkbox" name="problems" value="Data Overload"> Data Overload</label><br>
+<label><input type="checkbox" name="problems" value="Email Security"> Email Security</label><br>
+<label><input type="checkbox" name="problems" value="Payment Issues"> Payment Issues</label><br>
+
+<textarea name="custom" placeholder="Custom challenge"></textarea>
+
+<button type="submit">INITIALIZE</button>
+</form>
+
+</div>
+</div>
+
+<script>
+
+function openModal(){
+  document.getElementById('modal').style.display = 'flex';
+}
+
+document.getElementById('form').addEventListener('submit', async function(e){
+  e.preventDefault();
+
+  const formData = new FormData(this);
+
+  await fetch('/api', {
+    method:'POST',
+    body: formData
+  });
+
+  alert("Submitted successfully");
+
+  document.getElementById('modal').style.display = 'none';
+  loadData();
+});
+
+async function loadData(){
+  const res = await fetch('/api');
+  const data = await res.json();
+
+  const table = document.getElementById('table');
+
+  document.querySelectorAll('.row:not(.header)').forEach(e=>e.remove());
+
+  document.getElementById('total').innerText = data.length;
+
+  data.forEach(item=>{
+    const record = JSON.parse(item.data);
+
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    row.innerHTML = `
+      <div>${record.date.split('T')[0]}</div>
+      <div>${record.problems.join(', ')}</div>
+      <div>Saved</div>
+      <div>-</div>
+    `;
+
+    table.appendChild(row);
+  });
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
